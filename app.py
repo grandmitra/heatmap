@@ -232,6 +232,11 @@ def _clear_search():
     st.session_state.search_dropdown_pick = ""
 
 
+def _apply_suggestion(item: str):
+    st.session_state.search_query_text = item
+    st.session_state.search_dropdown_pick = item
+
+
 col_txt, col_dd, col_clr = st.columns([2.2, 1.5, 0.4])
 
 with col_txt:
@@ -277,9 +282,12 @@ if len(q_clean) >= 2:
         s_cols = st.columns(len(matches_suggest))
         for idx, s_item in enumerate(matches_suggest):
             label = s_item[:28] + ("…" if len(s_item) > 28 else "")
-            if s_cols[idx].button(label, key=f"sug_{idx}"):
-                st.session_state.search_query_text = s_item
-                st.rerun()
+            s_cols[idx].button(
+                label,
+                key=f"sug_{idx}",
+                on_click=_apply_suggestion,
+                args=(s_item,),
+            )
 
 search_q = q_clean.upper()
 
